@@ -1,11 +1,19 @@
 import SwiftUI
 
 struct RulesView: View {
+    @Environment(AppStore.self) private var store
+
     var body: some View {
         NavigationStack {
             TimelineView(.everyMinute) { context in
                 let closed = RuleBook.closed(on: context.date)
                 List {
+                    if store.station.country == .japan {
+                        Section {
+                            Label("지금 고른 기준항은 일본이에요. 아래 금어기·금지체장은 한국 법이라 일본에서는 맞지 않아요. 일본은 현(県)마다 규칙이 다르고, 대부분의 해안에 어업권이 있어요.", systemImage: "exclamationmark.triangle.fill")
+                                .font(.subheadline)
+                        }
+                    }
                     Section {
                         if closed.isEmpty {
                             Text("오늘 기준 금어기인 대상이 없어요.").foregroundStyle(.secondary)

@@ -99,7 +99,7 @@ struct WindowDetailView: View {
             Divider()
             Text("작업 가능 기준: 간조 + 들물 조차의 \(Int(store.strictness.workableFraction * 100))% (\(Formatters.level(window.thresholdLevel)))")
             Text("기준 수위 도달 \(Formatters.time.string(from: window.floodThresholdTime)) − 안전 여유 \(store.safetyMarginMinutes)분 = 철수 마감 \(Formatters.time.string(from: window.exitDeadline))")
-            Text("출처: 국립해양조사원 조석예보(고·저조), \(store.station.name) 기준항")
+            Text("출처: \(store.station.country.sourceName), \(store.station.name) 기준항")
                 .foregroundStyle(.secondary)
         }
         .font(.footnote)

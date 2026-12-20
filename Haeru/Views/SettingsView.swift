@@ -51,7 +51,9 @@ struct SettingsView: View {
                 } header: {
                     Text("조석 예보 데이터")
                 } footer: {
-                    Text(store.isDemo
+                    Text(store.station.country == .japan
+                         ? "일본 기준항은 일본 기상청 조석표를 쓰고 있어요. 인증키가 필요 없어요."
+                         : store.isDemo
                          ? "인증키가 없어서 지금은 데모 데이터를 보여주고 있어요. ‘국립해양조사원_조석예보(고, 저조)’를 활용신청하면 키를 받을 수 있어요."
                          : "국립해양조사원 조석예보(고·저조)를 쓰고 있어요. 받은 예보는 기기에 저장해 다시 요청하지 않아요.")
                 }
@@ -61,7 +63,7 @@ struct SettingsView: View {
                     Text("해루는 예보 기반 참고 도구예요. 실제 물때는 기상·지형에 따라 달라질 수 있고, 안전과 법규 준수의 최종 책임은 이용자에게 있어요.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Text("조석 데이터 출처: 해양수산부 국립해양조사원 (공공누리 제1유형)")
+                    Text("조석 데이터 출처: 해양수산부 국립해양조사원 (공공누리 제1유형), 일본은 기상청(気象庁) 조석표")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -69,59 +71,6 @@ struct SettingsView: View {
             .navigationTitle("설정")
             .onAppear { keyDraft = store.apiKey }
             .sheet(isPresented: $showingStationPicker) { StationPickerView() }
-        }
-    }
-}
-
-struct StationPickerView: View {
-    @Environment(AppStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
-
-    private var filtered: [Station] {
-        query.isEmpty ? Station.all : Station.all.filter { $0.name.contains(query) }
-    }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Button {
-                        Task {
-                            await store.useNearestStation()
-                            dismiss()
-                        }
-                    } label: {
-                        Label("내 위치에서 가까운 기준항", systemImage: "location.fill")
-                    }
-                } footer: {
-                    Text("물때는 기준항 예보를 써요. 실제 갯벌은 기준항과 시간이 조금 다를 수 있어요.")
-                }
-                Section {
-                    ForEach(filtered) { station in
-                        Button {
-                            store.station = station
-                            dismiss()
-                        } label: {
-                            HStack {
-                                Text(station.name).foregroundStyle(.primary)
-                                Spacer()
-                                if station == store.station {
-                                    Image(systemName: "checkmark").foregroundStyle(.tint)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            .searchable(text: $query, prompt: "지역 이름")
-            .navigationTitle("기준항 선택")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("닫기") { dismiss() }
-                }
-            }
         }
     }
 }

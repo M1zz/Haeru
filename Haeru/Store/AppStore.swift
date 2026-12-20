@@ -135,6 +135,13 @@ final class AppStore {
         planner.upcomingWindows(from: now)
     }
 
+    /// Every low-tide window in the loaded period, day or night. Used to draw the tide picture.
+    var allWindows: [LowTideWindow] {
+        var options = plannerOptions
+        options.includeDaytime = true
+        return LowTidePlanner(curve: curve, options: options).windows()
+    }
+
     /// The window the user is in right now or will be in next, regardless of night filter.
     func currentOrNextWindow(now: Date = .now) -> LowTideWindow? {
         var options = plannerOptions
@@ -152,6 +159,18 @@ final class AppStore {
         defer { isLoading = false }
 
         let now = Date.now
+        if let symbol = station.jmaSymbol {
+            // Japan needs no key: JMA publishes its tide tables openly.
+            do {
+                extremes = try await repository.japanExtremes(stationSymbol: symbol, start: now, days: Self.daysToLoad)
+                loadedWithDemoData = false
+                lastUpdated = now
+                await repository.pruneOld(before: now)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            return
+        }
         if isDemo {
             extremes = DemoTideGenerator.extremes(start: now, days: Self.daysToLoad)
             loadedWithDemoData = true

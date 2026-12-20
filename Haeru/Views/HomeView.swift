@@ -11,6 +11,8 @@ struct HomeView: View {
                 let now = context.date
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
+                        hero
+
                         stationHeader
 
                         if store.loadedWithDemoData { DemoBanner() }
@@ -22,20 +24,27 @@ struct HomeView: View {
 
                         NowCard(now: now)
 
-                        ClosedSpeciesStrip(now: now)
+                        if store.station.country == .japan {
+                            JapanRulesStrip()
+                        } else {
+                            ClosedSpeciesStrip(now: now)
+                        }
 
                         weekSection(now: now)
 
                         Text("철수 마감은 \(store.station.name) 기준항 예보로 계산한 추정치예요. 실제 갯벌은 지형·갯골·바람에 따라 더 빨리 물이 찰 수 있으니 항상 여유 있게 나오세요.")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.8))
                             .padding(.top, 8)
                     }
                     .padding()
+                    .environment(\.colorScheme, .dark)
                 }
                 .refreshable { await store.refresh() }
+                .background { CoastBackdrop() }
             }
             .navigationTitle("해루")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: LowTideWindow.self) { window in
                 WindowDetailView(window: window)
             }
@@ -45,12 +54,29 @@ struct HomeView: View {
         }
     }
 
+    /// 사진의 하늘과 수평선이 보이도록 위를 비워 두고 제목만 얹는다.
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("해루")
+                .font(.system(size: 44, weight: .heavy, design: .rounded))
+            Text("물 빠지는 밤, 안전하게 나오는 시간")
+                .font(.subheadline.weight(.medium))
+                .opacity(0.9)
+        }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
+        .padding(.top, 96)
+        .padding(.bottom, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
     private var stationHeader: some View {
         Button {
             showingStationPicker = true
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "mappin.and.ellipse")
+            HStack(spacing: 12) {
+                StationThumbnail(station: store.station, side: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("기준항").font(.caption).foregroundStyle(.secondary)
                     Text(store.station.name).font(.title3.bold())
@@ -60,7 +86,7 @@ struct HomeView: View {
                 Image(systemName: "chevron.down").foregroundStyle(.secondary)
             }
             .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .glassCard()
         }
         .buttonStyle(.plain)
     }
@@ -71,6 +97,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(store.includeDaytime ? "이번 주 갯벌 나가기 좋은 때" : "이번 주 해루질 좋은 밤")
                 .font(.headline)
+            if !windows.isEmpty { TidePictureLegend() }
             if windows.isEmpty && !store.isLoading {
                 Text(store.extremes.isEmpty
                      ? "아직 예보를 불러오지 못했어요. 아래로 당겨 새로고침하세요."
@@ -79,11 +106,47 @@ struct HomeView: View {
             }
             ForEach(windows) { window in
                 NavigationLink(value: window) {
-                    WindowCard(window: window, now: now)
+                    WindowCard(window: window, now: now, curve: store.curve)
                 }
                 .buttonStyle(.plain)
             }
         }
+    }
+}
+
+// MARK: - Backdrop
+
+/// 간조 때의 갯골과 노을. 글자가 읽히도록 아래로 갈수록 어둡게 덮는다.
+/// 사진: Olympic National Park (public domain), Wikimedia Commons.
+struct CoastBackdrop: View {
+    var body: some View {
+        Color.black
+            .overlay {
+                Image("Coast")
+                    .resizable()
+                    .scaledToFill()
+            }
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.10), location: 0),
+                        .init(color: .black.opacity(0.35), location: 0.35),
+                        .init(color: .black.opacity(0.65), location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+            }
+            .clipped()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+    }
+}
+
+private extension View {
+    /// 사진 위에 얹는 카드. 뒤의 바다가 비쳐 보인다.
+    func glassCard() -> some View {
+        background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.14), lineWidth: 1))
     }
 }
 
@@ -92,6 +155,7 @@ struct HomeView: View {
 struct WindowCard: View {
     let window: LowTideWindow
     let now: Date
+    let curve: TideCurve
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -106,12 +170,20 @@ struct WindowCard: View {
                     .font(.title2.monospacedDigit().bold())
                 Text("가능").foregroundStyle(.secondary)
             }
-            HStack(spacing: 14) {
-                Label("간조 \(Formatters.time.string(from: window.low.date))", systemImage: "arrow.down.to.line")
-                Label("철수 마감 \(Formatters.time.string(from: window.exitDeadline))", systemImage: "figure.walk.departure")
-                    .foregroundStyle(.red)
-            }
-            .font(.subheadline)
+            // 간조 앞뒤 4시간 반: 물이 빠지고 갯벌이 드러났다가 다시 차는 모습.
+            TidePicture(
+                curve: curve,
+                start: window.low.date.addingTimeInterval(-4.5 * 3600),
+                end: window.low.date.addingTimeInterval(4.5 * 3600),
+                windows: [window],
+                now: now,
+                markers: [
+                    .init(date: window.workableStart, title: "들어감", color: .white),
+                    .init(date: window.low.date, title: "간조", color: .accentColor),
+                    .init(date: window.exitDeadline, title: "철수 마감", color: TidePicture.leave),
+                ]
+            )
+            .frame(height: 132)
             if window.workableStart <= now && now < window.exitDeadline {
                 Text("지금 가능한 시간이에요 · 마감까지 \(Formatters.duration(window.exitDeadline.timeIntervalSince(now)))")
                     .font(.footnote.bold())
@@ -120,7 +192,9 @@ struct WindowCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
+        .glassCard()
+        .accessibilityElement(children: .combine)
+        .accessibilityValue("간조 \(Formatters.time.string(from: window.low.date)), 철수 마감 \(Formatters.time.string(from: window.exitDeadline))")
         .overlay(
             RoundedRectangle(cornerRadius: 16)
                 .stroke(window.exposure == .deep ? Color.accentColor : .clear, lineWidth: 2)
@@ -158,7 +232,18 @@ struct NowCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("지금 바다").font(.caption).foregroundStyle(.secondary)
             if let phase = curve.phase(at: now) {
-                Text(phase.label).font(.title3.bold())
+                Label(phase.label, systemImage: phase == .ebb ? "arrow.down.right" : "arrow.up.right")
+                    .font(.title3.bold())
+                // 지금부터 하루: 물 높이가 어떻게 움직이고 갯벌이 언제 드러나는지.
+                TidePicture(
+                    curve: curve,
+                    start: now.addingTimeInterval(-2 * 3600),
+                    end: now.addingTimeInterval(22 * 3600),
+                    windows: store.allWindows,
+                    now: now,
+                    labelsExtremes: true
+                )
+                .frame(height: 120)
                 HStack(spacing: 16) {
                     if let low = curve.nextExtreme(after: now, kind: .low) {
                         Label("다음 간조 \(Formatters.dayTime.string(from: low.date))", systemImage: "arrow.down")
@@ -175,7 +260,7 @@ struct NowCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
+        .glassCard()
     }
 }
 
@@ -198,8 +283,30 @@ struct ClosedSpeciesStrip: View {
                 Spacer(minLength: 0)
             }
             .padding()
-            .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+            .background(Color.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 16))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
         }
+    }
+}
+
+/// 금어기·체장 데이터는 한국 법이라, 일본 기준항에서는 대신 일본의 채취 규칙을 알린다.
+struct JapanRulesStrip: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("일본은 채취 규칙이 달라요").font(.subheadline.bold())
+                Text("대부분의 갯벌·갯바위에 어업권이 있어요. 조개잡이는 지정된 조개잡이장(潮干狩り場)에서 하고, 전복·해삼은 어디서든 잡으면 안 돼요.")
+                    .font(.subheadline)
+                Text("도구·크기 제한은 현(県)마다 달라요. 이 앱의 금어기·체장은 한국 기준이에요.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding()
+        .background(Color.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 16))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 

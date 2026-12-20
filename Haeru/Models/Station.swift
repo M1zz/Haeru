@@ -1,7 +1,29 @@
 import Foundation
 import CoreLocation
 
-/// A KHOA tide forecast reference station (기준항).
+enum Country: String, CaseIterable, Identifiable {
+    case korea
+    case japan
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .korea: return "한국"
+        case .japan: return "일본"
+        }
+    }
+
+    /// Who publishes the tide predictions we show for this country.
+    var sourceName: String {
+        switch self {
+        case .korea: return "국립해양조사원 조석예보(고·저조)"
+        case .japan: return "일본 기상청 조석표"
+        }
+    }
+}
+
+/// A tide prediction reference station (기준항): KHOA in Korea, JMA in Japan.
 struct Station: Identifiable, Hashable, Codable {
     let code: String
     let name: String
@@ -11,12 +33,17 @@ struct Station: Identifiable, Hashable, Codable {
     var id: String { code }
 
     var location: CLLocation { CLLocation(latitude: latitude, longitude: longitude) }
+
+    /// Japanese stations are stored as `JP_` + the JMA station symbol.
+    var country: Country { code.hasPrefix("JP_") ? .japan : .korea }
+
+    var jmaSymbol: String? { country == .japan ? String(code.dropFirst(3)) : nil }
 }
 
 extension Station {
     /// Coastal KHOA tide stations useful for tidal-flat foraging.
     /// Offshore reef/beacon stations are intentionally excluded.
-    static let all: [Station] = [
+    static let korea: [Station] = [
         Station(code: "DT_0032", name: "강화대교", latitude: 37.73194, longitude: 126.52222),
         Station(code: "DT_0044", name: "영종대교", latitude: 37.54555, longitude: 126.58444),
         Station(code: "DT_0001", name: "인천", latitude: 37.45194, longitude: 126.59222),
@@ -47,6 +74,46 @@ extension Station {
         Station(code: "DT_0010", name: "서귀포", latitude: 33.24, longitude: 126.56166),
         Station(code: "DT_0023", name: "모슬포", latitude: 33.21444, longitude: 126.25111),
     ]
+
+    /// JMA tide stations near well-known tidal flats and 潮干狩り coasts, west to east.
+    static let japan: [Station] = [
+        Station(code: "JP_QE", name: "쓰시마 이즈하라", latitude: 34.2, longitude: 129.3),
+        Station(code: "JP_QF", name: "하카타 (후쿠오카)", latitude: 33.6167, longitude: 130.4),
+        Station(code: "JP_KA", name: "가라쓰", latitude: 33.4667, longitude: 129.9667),
+        Station(code: "JP_QD", name: "사세보", latitude: 33.15, longitude: 129.7167),
+        Station(code: "JP_NS", name: "나가사키", latitude: 32.7333, longitude: 129.8667),
+        Station(code: "JP_OU", name: "오우라 (아리아케해)", latitude: 32.9833, longitude: 130.2167),
+        Station(code: "JP_O6", name: "오무타 (아리아케해)", latitude: 33.0167, longitude: 130.4167),
+        Station(code: "JP_KU", name: "구마모토", latitude: 32.75, longitude: 130.5667),
+        Station(code: "JP_O5", name: "야쓰시로", latitude: 32.5167, longitude: 130.5667),
+        Station(code: "JP_KG", name: "가고시마", latitude: 31.6, longitude: 130.5667),
+        Station(code: "JP_QC", name: "오이타", latitude: 33.2667, longitude: 131.6833),
+        Station(code: "JP_MO", name: "모지 (기타큐슈)", latitude: 33.95, longitude: 130.95),
+        Station(code: "JP_WH", name: "우베", latitude: 33.9333, longitude: 131.25),
+        Station(code: "JP_Q8", name: "히로시마", latitude: 34.35, longitude: 132.4667),
+        Station(code: "JP_MT", name: "마쓰야마", latitude: 33.8667, longitude: 132.7167),
+        Station(code: "JP_UN", name: "우노 (오카야마)", latitude: 34.4833, longitude: 133.95),
+        Station(code: "JP_TA", name: "다카마쓰", latitude: 34.35, longitude: 134.05),
+        Station(code: "JP_KB", name: "고베", latitude: 34.6833, longitude: 135.1833),
+        Station(code: "JP_OS", name: "오사카", latitude: 34.65, longitude: 135.4333),
+        Station(code: "JP_WY", name: "와카야마", latitude: 34.2167, longitude: 135.15),
+        Station(code: "JP_TB", name: "도바", latitude: 34.4833, longitude: 136.8167),
+        Station(code: "JP_G3", name: "욧카이치", latitude: 34.9667, longitude: 136.6333),
+        Station(code: "JP_NG", name: "나고야", latitude: 35.0833, longitude: 136.8833),
+        Station(code: "JP_SM", name: "시미즈 (시즈오카)", latitude: 35.0167, longitude: 138.5167),
+        Station(code: "JP_QS", name: "요코하마", latitude: 35.45, longitude: 139.65),
+        Station(code: "JP_TK", name: "도쿄", latitude: 35.65, longitude: 139.7667),
+        Station(code: "JP_KZ", name: "기사라즈", latitude: 35.3667, longitude: 139.9167),
+        Station(code: "JP_CB", name: "지바", latitude: 35.6, longitude: 140.1),
+        Station(code: "JP_NH", name: "나하 (오키나와)", latitude: 26.2167, longitude: 127.6667),
+        Station(code: "JP_IS", name: "이시가키", latitude: 24.3333, longitude: 124.1667),
+    ]
+
+    static let all: [Station] = korea + japan
+
+    static func stations(in country: Country) -> [Station] {
+        country == .japan ? japan : korea
+    }
 
     static let defaultStation = all.first { $0.code == "DT_0001" }!
 
