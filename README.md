@@ -1,0 +1,50 @@
+# 해루 (Haeru)
+
+해루질하는 사람을 위한 "합법·안전 간조" 앱의 MVP. 물때를 표로 보여주지 않고, 판단으로 바꿔서 보여준다.
+
+- **이번 주 해루질 좋은 밤**: 밤 간조만 골라 "21:10 ~ 01:13 가능", 빠짐 정도(많이/보통/적게)로 정리
+- **철수 마감**: 들물이 작업 기준 수위를 넘는 시각에서 안전 여유를 뺀 시각
+- **철수 알림**: "들어가요"를 누르면 간조, 마감 30분 전, 15분 전, 마감 시각에 알림(Time Sensitive)
+- **금어기·금지체장**: 오늘 금어기인 종을 홈에 표시, 종별 규칙과 지역 차이
+- **자세히 보기**: 원본 물때표(고조/저조, 조위)는 한 단계 아래에
+
+## 실행
+
+1. `Haeru.xcodeproj`를 Xcode 16 이상에서 열기 (iOS 17+)
+2. Signing & Capabilities에서 Team 선택, 필요하면 Bundle ID(`com.leeo.haeru`) 변경
+3. 실행하면 **데모 데이터**로 동작한다 (노란 배너, 알림 비활성)
+4. 실제 예보: [공공데이터포털 국립해양조사원_조석예보(고, 저조)](https://www.data.go.kr/data/15156018/openapi.do) 활용신청 후 설정 탭에 **일반 인증키(Decoding)** 입력
+
+## 구조
+
+```
+Haeru/
+  App/       HaeruApp, RootView
+  Models/    Station(기준항 29곳), TideModels, SpeciesRule(금어기 데이터)
+  Engine/    TideCurve(코사인 보간·교차시각), LowTidePlanner(판단 로직), Formatters
+  Services/  TideAPIClient(data.go.kr), TideRepository(일 단위 디스크 캐시),
+             DemoTideGenerator, SessionNotifier, LocationProvider, KeychainStore
+  Store/     AppStore(@Observable)
+  Views/     Home, WindowDetail(차트), Rules, Settings
+```
+
+## 판단 로직
+
+- 15일치 고·저조를 받아 그 기간의 최저 저조~최고 고조 대비 이 간조의 위치로 빠짐 정도 결정 (<10% 많이, <22% 보통)
+- 작업 기준 수위 = 간조 + 다음 들물 조차 × 30% (보수적 20%)
+- 들어가도 되는 때 = 날물이 기준 수위 아래로 내려가는 시각
+- 철수 마감 = 들물이 기준 수위를 넘는 시각 − 안전 여유(기본 30분)
+
+## API 메모
+
+- Endpoint: `https://apis.data.go.kr/1192136/tideFcstHghLw/GetTideFcstHghLwApiService`
+- Params: `serviceKey, obsCode, reqDate(yyyyMMdd), type=json, pageNo, numOfRows`
+- Item: `predcDt`, `predcTdlvVl`(cm), `extrSe`(홀수 고조/짝수 저조), `obsvtrNm`
+- `extrSe`를 그대로 믿지 않고 이웃 극값과 비교해 고/저를 다시 판정함
+
+## 다음 단계
+
+- 마을어장·양식장 구역 데이터 확보 (가장 큰 차별점이자 가장 큰 리스크)
+- TideBED API(좌표 기반 예측 조위)로 기준항 대신 실제 갯벌 좌표 예보
+- Live Activity / Apple Watch 컴플리케이션으로 철수 카운트다운
+- 카메라 기반 금지체장 판정
