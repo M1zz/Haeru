@@ -97,17 +97,12 @@ struct LowTidePlanner {
     static func nightLabel(for date: Date) -> String {
         let hour = calendar.component(.hour, from: date)
         let base = hour < 5 ? calendar.date(byAdding: .day, value: -1, to: date)! : date
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.locale = calendar.locale
-        formatter.dateFormat = "M/d EEEE"
-        let dayPart: String
+        let day = Formatters.day.string(from: base)
+        let weekday = Formatters.weekday.string(from: base)
         switch hour {
-        case 0..<5, 18..<24: dayPart = "밤"
-        case 5..<12: dayPart = "오전"
-        default: dayPart = "오후"
+        case 0..<5, 18..<24: return String(localized: "\(day) \(weekday) 밤")
+        case 5..<12: return String(localized: "\(day) \(weekday) 오전")
+        default: return String(localized: "\(day) \(weekday) 오후")
         }
-        return "\(formatter.string(from: base)) \(dayPart)"
     }
 }

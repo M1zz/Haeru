@@ -6,7 +6,6 @@ import SwiftUI
 struct TidePicture: View {
     struct Marker {
         let date: Date
-        let title: String
         let color: Color
     }
 
@@ -15,9 +14,9 @@ struct TidePicture: View {
     let end: Date
     let windows: [LowTideWindow]
     let now: Date
-    /// Labelled moments drawn under the picture (들어감 · 간조 · 철수).
+    /// Moments marked on the picture (들어가기 · 간조 · 철수). Their names and times go under it.
     var markers: [Marker] = []
-    /// Label every high and low inside the range with its time.
+    /// Write the time at every high (above) and low (below) inside the range.
     var labelsExtremes = false
 
     static let sand = Color(red: 0.90, green: 0.78, blue: 0.54)
@@ -38,8 +37,8 @@ struct TidePicture: View {
               highest - lowest > 1
         else { return }
 
-        let top: CGFloat = 20
-        let bottom: CGFloat = markers.isEmpty ? (labelsExtremes ? 18 : 0) : 40
+        let top: CGFloat = 26
+        let bottom: CGFloat = labelsExtremes ? 24 : 0
         let plot = CGRect(x: 0, y: top, width: size.width, height: size.height - top - bottom)
         let span = end.timeIntervalSince(start)
 
@@ -88,8 +87,8 @@ struct TidePicture: View {
             for extreme in curve.extremes where extreme.date > start && extreme.date < end {
                 let isHigh = extreme.kind == .high
                 let at = CGPoint(x: min(max(x(extreme.date), 40), size.width - 40), y: y(extreme.level) + (isHigh ? -4 : 6))
-                let text = Text("\(isHigh ? "만조" : "간조") \(Formatters.time.string(from: extreme.date))")
-                    .font(.caption2.weight(.semibold))
+                let text = Text(Formatters.time.string(from: extreme.date))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(.white.opacity(isHigh ? 0.75 : 1))
                 context.draw(text, at: at, anchor: isHigh ? .bottom : .top)
             }
@@ -100,15 +99,9 @@ struct TidePicture: View {
             guard let on = point(marker.date) else { continue }
             var stem = Path()
             stem.move(to: on)
-            stem.addLine(to: CGPoint(x: on.x, y: plot.maxY + 4))
+            stem.addLine(to: CGPoint(x: on.x, y: plot.maxY))
             context.stroke(stem, with: .color(marker.color.opacity(0.9)), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
             context.fill(Path(ellipseIn: CGRect(x: on.x - 4, y: on.y - 4, width: 8, height: 8)), with: .color(marker.color))
-
-            let labelX = min(max(on.x, 24), size.width - 24)
-            context.draw(Text(marker.title).font(.caption2).foregroundStyle(.white.opacity(0.7)),
-                         at: CGPoint(x: labelX, y: plot.maxY + 6), anchor: .top)
-            context.draw(Text(Formatters.time.string(from: marker.date)).font(.footnote.bold().monospacedDigit()).foregroundStyle(marker.color),
-                         at: CGPoint(x: labelX, y: plot.maxY + 20), anchor: .top)
         }
 
         // Now
@@ -119,8 +112,6 @@ struct TidePicture: View {
             context.stroke(line, with: .color(.orange), lineWidth: 1.5)
             context.fill(Path(ellipseIn: CGRect(x: on.x - 7, y: on.y - 7, width: 14, height: 14)), with: .color(.orange.opacity(0.35)))
             context.fill(Path(ellipseIn: CGRect(x: on.x - 4, y: on.y - 4, width: 8, height: 8)), with: .color(.orange))
-            context.draw(Text("지금").font(.caption2.bold()).foregroundStyle(.orange),
-                         at: CGPoint(x: min(max(on.x, 14), size.width - 14), y: plot.minY - 5), anchor: .bottom)
         }
     }
 }
@@ -132,11 +123,11 @@ struct TidePictureLegend: View {
             swatch(TidePicture.sand, "걸을 수 있는 갯벌")
             swatch(TidePicture.leave, "나와야 하는 시간")
         }
-        .font(.caption)
+        .font(.body)
         .foregroundStyle(.white.opacity(0.85))
     }
 
-    private func swatch(_ color: Color, _ text: String) -> some View {
+    private func swatch(_ color: Color, _ text: LocalizedStringKey) -> some View {
         HStack(spacing: 5) {
             RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 14, height: 10)
             Text(text)

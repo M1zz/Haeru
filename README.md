@@ -14,8 +14,8 @@
 
 1. `Haeru.xcodeproj`를 Xcode 16 이상에서 열기 (iOS 17+)
 2. Signing & Capabilities에서 Team 선택, 필요하면 Bundle ID(`com.leeo.haeru`) 변경
-3. 실행하면 **데모 데이터**로 동작한다 (노란 배너, 알림 비활성)
-4. 실제 예보: [공공데이터포털 국립해양조사원_조석예보(고, 저조)](https://www.data.go.kr/data/15156018/openapi.do) 활용신청 후 설정 탭에 **일반 인증키(Decoding)** 입력
+3. 한국 물때는 앱에 들어 있어 바로 나온다. 인증키는 앱에 없다
+4. 다음 해 물때 넣기: [국립해양조사원_조석예보(고, 저조)](https://www.data.go.kr/data/15156018/openapi.do) 인증키를 `~/.config/haeru/data-go-kr.key` 에 두고 `python3 tools/fetch_tides.py 20271230 20281231` (하루 한도 10,000번, 이틀에 나눠 받는다)
 
 ## 구조
 
@@ -24,8 +24,8 @@ Haeru/
   App/       HaeruApp, RootView
   Models/    Station(기준항 29곳), TideModels, SpeciesRule(금어기 데이터)
   Engine/    TideCurve(코사인 보간·교차시각), LowTidePlanner(판단 로직), Formatters
-  Services/  TideAPIClient(data.go.kr), TideRepository(일 단위 디스크 캐시),
-             DemoTideGenerator, SessionNotifier, LocationProvider, KeychainStore
+  Services/  KoreaTideTable(앱에 담긴 1년 치), JMATideClient · TideRepository(일본),
+             SessionNotifier, LocationProvider
   Store/     AppStore(@Observable)
   Views/     Home, WindowDetail(차트), Rules, Settings
 ```
