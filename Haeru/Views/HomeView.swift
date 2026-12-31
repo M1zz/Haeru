@@ -125,7 +125,8 @@ struct HomeView: View {
 // MARK: - Backdrop
 
 /// 간조 때의 갯골과 노을. 글자가 읽히도록 아래로 갈수록 어둡게 덮는다.
-/// 사진: Olympic National Park (public domain), Wikimedia Commons.
+/// 사진: Carmen Bubar, 미국 국립공원청 Olympic National Park (public domain).
+/// https://commons.wikimedia.org/wiki/File:Scenic_sunset_ruby_beach_coast_c_bubar_march_04-2015_(17106082747).jpg
 struct CoastBackdrop: View {
     var body: some View {
         Color.black
