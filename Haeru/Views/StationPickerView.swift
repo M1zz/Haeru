@@ -12,7 +12,7 @@ struct StationPickerView: View {
 
     /// While searching, look in both countries.
     private var stations: [Station] {
-        query.isEmpty ? Station.stations(in: country) : Station.all.filter { $0.name.contains(query) }
+        query.isEmpty ? Station.stations(in: country) : Station.all.filter { $0.name.contains(query) || $0.displayName.localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {
@@ -42,6 +42,7 @@ struct StationPickerView: View {
                     }
                 } footer: {
                     Text("물때는 기준항 예보를 써요. 실제 갯벌은 기준항과 시간이 조금 다를 수 있어요.")
+                        .font(.body)
                 }
 
                 Section {
@@ -51,7 +52,7 @@ struct StationPickerView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 StationThumbnail(station: station, side: 56)
-                                Text(station.name).foregroundStyle(.primary)
+                                Text(station.displayName).foregroundStyle(.primary)
                                 Spacer()
                                 if station == store.station {
                                     Image(systemName: "checkmark").foregroundStyle(.tint)
@@ -82,7 +83,7 @@ struct StationPickerView: View {
     private var map: some View {
         Map(position: $camera) {
             ForEach(stations) { station in
-                Annotation(station.name, coordinate: station.location.coordinate) {
+                Annotation(station.displayName, coordinate: station.location.coordinate) {
                     Button {
                         choose(station)
                     } label: {
@@ -96,7 +97,7 @@ struct StationPickerView: View {
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(station.name)
+                    .accessibilityLabel(station.displayName)
                 }
             }
         }

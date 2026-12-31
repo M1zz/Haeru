@@ -9,8 +9,8 @@ enum Strictness: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .conservative: return "보수적"
-        case .standard: return "기본"
+        case .conservative: return String(localized: "보수적")
+        case .standard: return String(localized: "기본")
         }
     }
 
@@ -55,13 +55,6 @@ final class AppStore {
         didSet { defaults.set(hasAcceptedNotice, forKey: Keys.notice) }
     }
 
-    var apiKey: String {
-        didSet {
-            KeychainStore.set(apiKey, for: Keys.apiKey)
-            if oldValue != apiKey { Task { await refresh() } }
-        }
-    }
-
     var activeSession: ActiveSession? {
         didSet {
             if let activeSession, let data = try? JSONEncoder().encode(activeSession) {
@@ -78,9 +71,6 @@ final class AppStore {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
     private(set) var lastUpdated: Date?
-    private(set) var loadedWithDemoData = false
-
-    var isDemo: Bool { apiKey.trimmingCharacters(in: .whitespaces).isEmpty }
 
     static let daysToLoad = 15
 
@@ -94,7 +84,6 @@ final class AppStore {
         static let strictness = "strictness"
         static let daytime = "includeDaytime"
         static let notice = "acceptedNotice"
-        static let apiKey = "dataGoKrServiceKey"
         static let session = "activeSession"
     }
 
@@ -107,7 +96,6 @@ final class AppStore {
         strictness = Strictness(rawValue: defaults.string(forKey: Keys.strictness) ?? "") ?? .standard
         includeDaytime = defaults.bool(forKey: Keys.daytime)
         hasAcceptedNotice = defaults.bool(forKey: Keys.notice)
-        apiKey = KeychainStore.string(for: Keys.apiKey) ?? ""
         if let data = defaults.data(forKey: Keys.session),
            let session = try? JSONDecoder().decode(ActiveSession.self, from: data),
            session.exitDeadline.addingTimeInterval(3 * 3600) > .now {
@@ -159,50 +147,44 @@ final class AppStore {
         defer { isLoading = false }
 
         let now = Date.now
-        if let symbol = station.jmaSymbol {
+        let asked = station
+        if let symbol = asked.jmaSymbol {
             // Japan needs no key: JMA publishes its tide tables openly.
             do {
-                extremes = try await repository.japanExtremes(stationSymbol: symbol, start: now, days: Self.daysToLoad)
-                loadedWithDemoData = false
+                let result = try await repository.japanExtremes(stationSymbol: symbol, start: now, days: Self.daysToLoad)
+                // The user may have picked another station while this one was loading.
+                guard asked == station else { return }
+                extremes = result
                 lastUpdated = now
                 await repository.pruneOld(before: now)
             } catch {
+                guard asked == station else { return }
                 errorMessage = error.localizedDescription
             }
             return
         }
-        if isDemo {
-            extremes = DemoTideGenerator.extremes(start: now, days: Self.daysToLoad)
-            loadedWithDemoData = true
-            lastUpdated = now
-            return
-        }
-        do {
-            let result = try await repository.extremes(stationCode: station.code, start: now, days: Self.daysToLoad, serviceKey: apiKey)
-            extremes = result
-            loadedWithDemoData = false
-            lastUpdated = now
-            await repository.pruneOld(before: now)
-        } catch {
-            errorMessage = error.localizedDescription
+        // Korea: a year of predictions ships inside the app.
+        extremes = KoreaTideTable.bundled?.extremes(stationCode: station.code, start: now, days: Self.daysToLoad) ?? []
+        lastUpdated = now
+        if curve.nextExtreme(after: now) == nil {
+            errorMessage = String(localized: "담아 둔 물때가 끝났어요. 앱을 업데이트하면 새 물때를 볼 수 있어요.")
         }
     }
 
     func useNearestStation() async {
         guard let location = await locationProvider.currentLocation() else {
-            errorMessage = "위치를 가져오지 못했어요. 설정에서 위치 권한을 확인하거나 기준항을 직접 골라주세요."
+            errorMessage = String(localized: "위치를 가져오지 못했어요. 설정에서 위치 권한을 확인하거나 기준항을 직접 골라주세요.")
             return
         }
         station = Station.nearest(to: location)
     }
 
     func startSession(for window: LowTideWindow) async -> Bool {
-        guard !loadedWithDemoData else { return false }
         let granted = await SessionNotifier.requestAuthorization()
-        await SessionNotifier.schedule(for: window, stationName: station.name)
+        await SessionNotifier.schedule(for: window, station: station)
         activeSession = ActiveSession(
             stationCode: station.code,
-            stationName: station.name,
+            stationName: station.displayName,
             lowTime: window.low.date,
             exitDeadline: window.exitDeadline,
             startedAt: .now

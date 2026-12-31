@@ -9,16 +9,24 @@ enum Country: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .korea: return "한국"
-        case .japan: return "일본"
+        case .korea: return String(localized: "한국")
+        case .japan: return String(localized: "일본")
         }
     }
 
     /// Who publishes the tide predictions we show for this country.
     var sourceName: String {
         switch self {
-        case .korea: return "국립해양조사원 조석예보(고·저조)"
-        case .japan: return "일본 기상청 조석표"
+        case .korea: return String(localized: "국립해양조사원 조석예보(고·저조)")
+        case .japan: return String(localized: "일본 기상청 조석표")
+        }
+    }
+
+    /// Who to call when the tide cuts you off: 119 in Korea (122 was merged into it in 2016), the coast guard's 118 in Japan.
+    var emergencyNumber: String {
+        switch self {
+        case .korea: return "119"
+        case .japan: return "118"
         }
     }
 }
@@ -31,6 +39,8 @@ struct Station: Identifiable, Hashable, Codable {
     let longitude: Double
 
     var id: String { code }
+
+    var displayName: String { String(localized: String.LocalizationValue(name)) }
 
     var location: CLLocation { CLLocation(latitude: latitude, longitude: longitude) }
 

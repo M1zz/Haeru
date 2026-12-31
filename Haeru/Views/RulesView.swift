@@ -11,7 +11,7 @@ struct RulesView: View {
                     if store.station.country == .japan {
                         Section {
                             Label("지금 고른 기준항은 일본이에요. 아래 금어기·금지체장은 한국 법이라 일본에서는 맞지 않아요. 일본은 현(県)마다 규칙이 다르고, 대부분의 해안에 어업권이 있어요.", systemImage: "exclamationmark.triangle.fill")
-                                .font(.subheadline)
+                                .font(.body)
                         }
                     }
                     Section {
@@ -29,7 +29,7 @@ struct RulesView: View {
                     ForEach(ForageCategory.allCases, id: \.self) { category in
                         let rules = RuleBook.rules.filter { $0.category == category }
                         if !rules.isEmpty {
-                            Section(category.rawValue) {
+                            Section(category.label) {
                                 ForEach(rules) { rule in
                                     RuleRow(rule: rule, isClosed: rule.isClosed(on: context.date))
                                 }
@@ -41,8 +41,8 @@ struct RulesView: View {
                         Label {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("마을어장·양식장은 채취 금지일 수 있어요").bold()
-                                Text("어촌계가 관리하는 마을어장에서 비어업인이 채취하면 어업권 침해로 처벌받을 수 있어요. 어촌계 표지판, 부표, 줄이 보이면 들어가지 마세요. 구역 지도는 다음 버전에서 제공할 예정이에요.")
-                                    .font(.subheadline)
+                                Text("어촌계가 관리하는 마을어장에서 비어업인이 채취하면 어업권 침해로 처벌받을 수 있어요. 어촌계 표지판, 부표, 줄이 보이면 들어가지 마세요.")
+                                    .font(.body)
                                     .foregroundStyle(.secondary)
                             }
                         } icon: {
@@ -50,7 +50,7 @@ struct RulesView: View {
                         }
                         Label {
                             Text("비어업인이 쓸 수 있는 도구와 채취 방법에도 제한이 있어요. 지자체 안내를 확인하세요.")
-                                .font(.subheadline)
+                                .font(.body)
                         } icon: {
                             Image(systemName: "wrench.and.screwdriver").foregroundStyle(.orange)
                         }
@@ -61,11 +61,11 @@ struct RulesView: View {
                     Section {
                         ForEach(RuleBook.sources, id: \.url) { source in
                             if let url = URL(string: source.url) {
-                                Link(source.title, destination: url)
+                                Link(destination: url) { Text(source.title) }
                             }
                         }
                         Text("\(RuleBook.verifiedOn) 확인 기준이에요. 법령과 지자체 고시는 바뀔 수 있으니 최종 판단은 최신 고시로 하세요.")
-                            .font(.footnote)
+                            .font(.body)
                             .foregroundStyle(.secondary)
                     } header: {
                         Text("출처")
@@ -84,11 +84,11 @@ struct RuleRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(rule.name).font(.headline)
+                Text(rule.displayName).font(.headline)
                 Spacer()
                 if isClosed {
                     Text("지금 금어기")
-                        .font(.caption.bold())
+                        .font(.body.bold())
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Color.red.opacity(0.15), in: Capsule())
@@ -97,14 +97,14 @@ struct RuleRow: View {
             }
             if let season = rule.closedSeason {
                 Label("금어기 \(season.label)", systemImage: "calendar.badge.exclamationmark")
-                    .font(.subheadline)
+                    .font(.body)
             }
-            if let size = rule.sizeRule {
-                Label(size, systemImage: "ruler").font(.subheadline)
+            if let size = rule.sizeText {
+                Label(size, systemImage: "ruler").font(.body)
             }
-            if let note = rule.regionalNote {
+            if let note = rule.regionalText {
                 Label(note, systemImage: "mappin.circle")
-                    .font(.caption)
+                    .font(.body)
                     .foregroundStyle(.secondary)
             }
         }

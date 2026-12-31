@@ -16,7 +16,10 @@ struct MonthDayRange: Hashable {
         return start <= end ? (value >= start && value <= end) : (value >= start || value <= end)
     }
 
-    var label: String { "\(startMonth)/\(startDay) ~ \(endMonth)/\(endDay)" }
+    var label: String {
+        let from = "\(startMonth)/\(startDay)", to = "\(endMonth)/\(endDay)"
+        return String(localized: "\(from) ~ \(to)")
+    }
 }
 
 enum ForageCategory: String, CaseIterable {
@@ -24,6 +27,8 @@ enum ForageCategory: String, CaseIterable {
     case crab = "게·새우류"
     case shellfish = "패류"
     case other = "기타"
+
+    var label: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
 struct SpeciesRule: Identifiable, Hashable {
@@ -38,6 +43,10 @@ struct SpeciesRule: Identifiable, Hashable {
 
     var id: String { name }
 
+    var displayName: String { String(localized: String.LocalizationValue(name)) }
+    var sizeText: String? { sizeRule.map { String(localized: String.LocalizationValue($0)) } }
+    var regionalText: String? { regionalNote.map { String(localized: String.LocalizationValue($0)) } }
+
     func isClosed(on date: Date) -> Bool { closedSeason?.contains(date) ?? false }
 }
 
@@ -45,8 +54,8 @@ enum RuleBook {
     /// Last time the table below was checked against the sources.
     static let verifiedOn = "2026-12-19"
 
-    struct Source: Hashable {
-        let title: String
+    struct Source {
+        let title: LocalizedStringResource
         let url: String
     }
 

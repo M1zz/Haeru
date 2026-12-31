@@ -13,6 +13,18 @@ struct TideExtreme: Codable, Hashable, Identifiable {
     var kind: TideExtremeKind
 
     var id: Date { date }
+
+    /// Labels each extremum by comparing it with its neighbours, so a wrong code in the source can never flip high and low.
+    static func labelled(_ input: [TideExtreme]) -> [TideExtreme] {
+        let sorted = input.sorted { $0.date < $1.date }
+        guard sorted.count >= 2 else { return sorted }
+        return sorted.enumerated().map { index, extreme in
+            var copy = extreme
+            let neighbours = [index > 0 ? sorted[index - 1] : nil, index + 1 < sorted.count ? sorted[index + 1] : nil].compactMap { $0 }
+            copy.kind = extreme.level > neighbours.map(\.level).reduce(0, +) / Double(neighbours.count) ? .high : .low
+            return copy
+        }
+    }
 }
 
 enum TidePhase {
@@ -21,8 +33,8 @@ enum TidePhase {
 
     var label: String {
         switch self {
-        case .ebb: return "날물 · 물 빠지는 중"
-        case .flood: return "들물 · 물 들어오는 중"
+        case .ebb: return String(localized: "날물 · 물 빠지는 중")
+        case .flood: return String(localized: "들물 · 물 들어오는 중")
         }
     }
 }
@@ -37,9 +49,9 @@ enum ExposureGrade: Int, Comparable {
 
     var label: String {
         switch self {
-        case .deep: return "물 많이 빠짐"
-        case .normal: return "보통"
-        case .shallow: return "적게 빠짐"
+        case .deep: return String(localized: "물 많이 빠짐")
+        case .normal: return String(localized: "보통")
+        case .shallow: return String(localized: "적게 빠짐")
         }
     }
 
@@ -78,4 +90,6 @@ struct ActiveSession: Codable, Equatable {
     let lowTime: Date
     let exitDeadline: Date
     let startedAt: Date
+
+    var country: Country { stationCode.hasPrefix("JP_") ? .japan : .korea }
 }

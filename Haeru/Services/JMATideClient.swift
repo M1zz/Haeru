@@ -6,8 +6,8 @@ enum JMATideError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unavailable: return "일본 기상청 조석표를 불러오지 못했어요. 잠시 뒤 다시 시도해주세요."
-        case .unexpectedFormat: return "일본 기상청 조석표 형식을 읽을 수 없어요."
+        case .unavailable: return String(localized: "일본 기상청 조석표를 불러오지 못했어요. 잠시 뒤 다시 시도해주세요.")
+        case .unexpectedFormat: return String(localized: "일본 기상청 조석표 형식을 읽을 수 없어요.")
         }
     }
 }

@@ -1,0 +1,40 @@
+{
+  "features": [
+    {
+      "id": "tides",
+      "test": "HaeruTests/BundledTideTests",
+      "title": "진짜 물때를 인터넷 없이 보기",
+      "steps": [
+        "비행기 모드로 앱을 열고 기준항을 고른다"
+      ],
+      "expect": "그 기준항의 간조와 만조가 바로 나온다"
+    },
+    {
+      "id": "leave-by",
+      "test": "HaeruTests/ExitDeadlineTests",
+      "title": "물에서 나와야 할 시각 알기",
+      "steps": [
+        "이번 주 밤 하나를 고른다"
+      ],
+      "expect": "물이 차기 전에, 정한 여유만큼 이른 철수 마감이 나온다"
+    },
+    {
+      "id": "alerts",
+      "test": "HaeruTests/ExitAlertTests",
+      "title": "철수 알림 받기",
+      "steps": [
+        "들어가요를 누른다"
+      ],
+      "expect": "간조, 30분 전, 15분 전, 마감에 알림이 온다"
+    },
+    {
+      "id": "closed-season",
+      "test": "HaeruTests/ClosedSeasonTests",
+      "title": "오늘 잡으면 안 되는 것 보기",
+      "steps": [
+        "금어기 탭을 연다"
+      ],
+      "expect": "오늘 금어기인 것만 금어기로 표시된다"
+    }
+  ]
+}

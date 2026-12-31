@@ -3,10 +3,11 @@ import UIKit
 
 struct HomeView: View {
     @Environment(AppStore.self) private var store
-    @State private var showingStationPicker = false
+    @State private var showingStationPicker = UserDefaults.standard.string(forKey: "open") == "stations"
+    @State private var path: [LowTideWindow] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 let now = context.date
                 ScrollView {
@@ -15,7 +16,6 @@ struct HomeView: View {
 
                         stationHeader
 
-                        if store.loadedWithDemoData { DemoBanner() }
                         if let message = store.errorMessage { ErrorBanner(message: message) }
 
                         if let session = store.activeSession {
@@ -32,8 +32,8 @@ struct HomeView: View {
 
                         weekSection(now: now)
 
-                        Text("철수 마감은 \(store.station.name) 기준항 예보로 계산한 추정치예요. 실제 갯벌은 지형·갯골·바람에 따라 더 빨리 물이 찰 수 있으니 항상 여유 있게 나오세요.")
-                            .font(.footnote)
+                        Text("철수 마감은 \(store.station.displayName) 기준항 예보로 계산한 추정치예요. 실제 갯벌은 지형·갯골·바람에 따라 더 빨리 물이 찰 수 있으니 항상 여유 있게 나오세요.")
+                            .font(.body)
                             .foregroundStyle(.white.opacity(0.8))
                             .padding(.top, 8)
                     }
@@ -51,6 +51,10 @@ struct HomeView: View {
             .sheet(isPresented: $showingStationPicker) {
                 StationPickerView()
             }
+            .onChange(of: store.lastUpdated, initial: true) {
+                // Launching with `-open night` shows the first night: used to take store screenshots.
+                if UserDefaults.standard.string(forKey: "open") == "night", path.isEmpty { path = Array(store.upcomingWindows().prefix(1)) }
+            }
         }
     }
 
@@ -60,7 +64,7 @@ struct HomeView: View {
             Text("해루")
                 .font(.system(size: 44, weight: .heavy, design: .rounded))
             Text("물 빠지는 밤, 안전하게 나오는 시간")
-                .font(.subheadline.weight(.medium))
+                .font(.body.weight(.medium))
                 .opacity(0.9)
         }
         .foregroundStyle(.white)
@@ -78,8 +82,8 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 StationThumbnail(station: store.station, side: 48)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("기준항").font(.caption).foregroundStyle(.secondary)
-                    Text(store.station.name).font(.title3.bold())
+                    Text("기준항").font(.body).foregroundStyle(.secondary)
+                    Text(store.station.displayName).font(.title3.bold())
                 }
                 Spacer()
                 if store.isLoading { ProgressView() }
@@ -178,15 +182,20 @@ struct WindowCard: View {
                 windows: [window],
                 now: now,
                 markers: [
-                    .init(date: window.workableStart, title: "들어감", color: .white),
-                    .init(date: window.low.date, title: "간조", color: .accentColor),
-                    .init(date: window.exitDeadline, title: "철수 마감", color: TidePicture.leave),
+                    .init(date: window.workableStart, color: .white),
+                    .init(date: window.low.date, color: .accentColor),
+                    .init(date: window.exitDeadline, color: TidePicture.leave),
                 ]
             )
-            .frame(height: 132)
+            .frame(height: 100)
+            HStack(alignment: .top) {
+                moment("들어가기", window.workableStart, .white)
+                moment("간조", window.low.date, .accentColor)
+                moment("철수 마감", window.exitDeadline, TidePicture.leave)
+            }
             if window.workableStart <= now && now < window.exitDeadline {
                 Text("지금 가능한 시간이에요 · 마감까지 \(Formatters.duration(window.exitDeadline.timeIntervalSince(now)))")
-                    .font(.footnote.bold())
+                    .font(.body.bold())
                     .foregroundStyle(.tint)
             }
         }
@@ -200,6 +209,14 @@ struct WindowCard: View {
                 .stroke(window.exposure == .deep ? Color.accentColor : .clear, lineWidth: 2)
         )
     }
+
+    private func moment(_ title: LocalizedStringKey, _ date: Date, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).foregroundStyle(.secondary)
+            Text(Formatters.time.string(from: date)).font(.body.bold().monospacedDigit()).foregroundStyle(color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }
 
 struct ExposureBadge: View {
@@ -207,7 +224,7 @@ struct ExposureBadge: View {
 
     var body: some View {
         Label(grade.label, systemImage: grade.symbol)
-            .font(.caption.bold())
+            .font(.body.bold())
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color.opacity(0.18), in: Capsule())
@@ -230,7 +247,7 @@ struct NowCard: View {
     var body: some View {
         let curve = store.curve
         VStack(alignment: .leading, spacing: 8) {
-            Text("지금 바다").font(.caption).foregroundStyle(.secondary)
+            Text("지금 바다").font(.body).foregroundStyle(.secondary)
             if let phase = curve.phase(at: now) {
                 Label(phase.label, systemImage: phase == .ebb ? "arrow.down.right" : "arrow.up.right")
                     .font(.title3.bold())
@@ -244,7 +261,7 @@ struct NowCard: View {
                     labelsExtremes: true
                 )
                 .frame(height: 120)
-                HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
                     if let low = curve.nextExtreme(after: now, kind: .low) {
                         Label("다음 간조 \(Formatters.dayTime.string(from: low.date))", systemImage: "arrow.down")
                     }
@@ -252,7 +269,7 @@ struct NowCard: View {
                         Label("다음 만조 \(Formatters.time.string(from: high.date))", systemImage: "arrow.up")
                     }
                 }
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(.secondary)
             } else {
                 Text("예보를 불러오는 중이에요").foregroundStyle(.secondary)
@@ -273,11 +290,11 @@ struct ClosedSpeciesStrip: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("오늘 금어기").font(.subheadline.bold())
-                    Text(closed.map(\.name).joined(separator: " · "))
-                        .font(.subheadline)
+                    Text("오늘 금어기").font(.body.bold())
+                    Text(closed.map(\.displayName).joined(separator: " · "))
+                        .font(.body)
                     Text("‘금어기·체장’ 탭에서 지역별 차이를 확인하세요.")
-                        .font(.caption)
+                        .font(.body)
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -295,11 +312,11 @@ struct JapanRulesStrip: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 2) {
-                Text("일본은 채취 규칙이 달라요").font(.subheadline.bold())
+                Text("일본은 채취 규칙이 달라요").font(.body.bold())
                 Text("대부분의 갯벌·갯바위에 어업권이 있어요. 조개잡이는 지정된 조개잡이장(潮干狩り場)에서 하고, 전복·해삼은 어디서든 잡으면 안 돼요.")
-                    .font(.subheadline)
+                    .font(.body)
                 Text("도구·크기 제한은 현(県)마다 달라요. 이 앱의 금어기·체장은 한국 기준이에요.")
-                    .font(.caption)
+                    .font(.body)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -320,7 +337,7 @@ struct ActiveSessionCard: View {
         let urgent = remaining < 30 * 60
         VStack(alignment: .leading, spacing: 10) {
             Text("갯벌에 있어요 · \(session.stationName) 기준")
-                .font(.caption.bold())
+                .font(.body.bold())
                 .foregroundStyle(.white.opacity(0.85))
             if remaining > 0 {
                 Text("철수까지 \(Formatters.duration(remaining))")
@@ -330,7 +347,7 @@ struct ActiveSessionCard: View {
                 Text("철수 마감이 지났어요")
                     .font(.title.bold())
                     .foregroundStyle(.white)
-                Text("지금 바로 육지로 이동하세요. 위급하면 해양경찰 122")
+                Text("지금 바로 육지로 이동하세요. 위급하면 \(session.country.emergencyNumber)에 신고하세요.")
                     .foregroundStyle(.white)
             }
             Text("마감 \(Formatters.time.string(from: session.exitDeadline)) · 간조 \(Formatters.time.string(from: session.lowTime))")
@@ -349,30 +366,12 @@ struct ActiveSessionCard: View {
     }
 }
 
-struct DemoBanner: View {
-    var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("데모 데이터예요 · 실제 바다에서 쓰면 안 돼요").bold()
-                Text("설정에서 공공데이터포털 인증키를 넣으면 국립해양조사원 예보로 바뀌어요.")
-                    .font(.caption)
-            }
-        } icon: {
-            Image(systemName: "exclamationmark.triangle.fill")
-        }
-        .foregroundStyle(.black)
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.yellow, in: RoundedRectangle(cornerRadius: 16))
-    }
-}
-
 struct ErrorBanner: View {
     let message: String
 
     var body: some View {
-        Label(message, systemImage: "wifi.exclamationmark")
-            .font(.subheadline)
+        Label(message, systemImage: "exclamationmark.triangle")
+            .font(.body)
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.red.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))

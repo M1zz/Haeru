@@ -18,10 +18,8 @@ struct WindowDetailView: View {
                     ExposureBadge(grade: window.exposure)
                 }
 
-                if store.loadedWithDemoData { DemoBanner() }
-
                 HStack(spacing: 12) {
-                    BigTime(title: "들어가도 되는 때", date: window.workableStart, color: .primary)
+                    BigTime(title: "들어가기", date: window.workableStart, color: .primary)
                     BigTime(title: "간조", date: window.low.date, color: .accentColor)
                     BigTime(title: "철수 마감", date: window.exitDeadline, color: .red)
                 }
@@ -31,7 +29,7 @@ struct WindowDetailView: View {
 
                 sessionButton
 
-                SafetyChecklist()
+                SafetyChecklist(country: store.station.country)
 
                 DisclosureGroup(isExpanded: $showingRawTable) {
                     rawTable.padding(.top, 8)
@@ -56,11 +54,7 @@ struct WindowDetailView: View {
 
     @ViewBuilder
     private var sessionButton: some View {
-        if store.loadedWithDemoData {
-            Text("데모 데이터에서는 철수 알림을 켤 수 없어요.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        } else if store.activeSession?.lowTime == window.low.date {
+        if store.activeSession?.lowTime == window.low.date {
             Label("이 간조에 철수 알림이 켜져 있어요", systemImage: "bell.badge.fill")
                 .font(.headline)
                 .foregroundStyle(.tint)
@@ -78,7 +72,7 @@ struct WindowDetailView: View {
             }
             .buttonStyle(.borderedProminent)
             Text("간조, 마감 30분 전, 15분 전, 마감 시각에 알려드려요.")
-                .font(.caption)
+                .font(.body)
                 .foregroundStyle(.secondary)
         }
     }
@@ -90,7 +84,6 @@ struct WindowDetailView: View {
                 HStack {
                     Text(extreme.kind == .high ? "만조" : "간조")
                         .bold()
-                        .frame(width: 44, alignment: .leading)
                     Text(Formatters.dayTime.string(from: extreme.date)).monospacedDigit()
                     Spacer()
                     Text(Formatters.level(extreme.level)).monospacedDigit()
@@ -99,21 +92,21 @@ struct WindowDetailView: View {
             Divider()
             Text("작업 가능 기준: 간조 + 들물 조차의 \(Int(store.strictness.workableFraction * 100))% (\(Formatters.level(window.thresholdLevel)))")
             Text("기준 수위 도달 \(Formatters.time.string(from: window.floodThresholdTime)) − 안전 여유 \(store.safetyMarginMinutes)분 = 철수 마감 \(Formatters.time.string(from: window.exitDeadline))")
-            Text("출처: \(store.station.country.sourceName), \(store.station.name) 기준항")
+            Text("출처: \(store.station.country.sourceName), \(store.station.displayName) 기준항")
                 .foregroundStyle(.secondary)
         }
-        .font(.footnote)
+        .font(.body)
     }
 }
 
 struct BigTime: View {
-    let title: String
+    let title: LocalizedStringKey
     let date: Date
     let color: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.body).foregroundStyle(.secondary)
             Text(Formatters.time.string(from: date))
                 .font(.title2.bold().monospacedDigit())
                 .foregroundStyle(color)
@@ -160,14 +153,14 @@ struct TideChartView: View {
             RuleMark(x: .value("철수 마감", window.exitDeadline))
                 .foregroundStyle(.red)
                 .annotation(position: .top, alignment: .leading) {
-                    Text("철수").font(.caption2.bold()).foregroundStyle(.red)
+                    Text("철수").font(.body.bold()).foregroundStyle(.red)
                 }
 
             if Date.now > start && Date.now < end {
                 RuleMark(x: .value("지금", Date.now))
                     .foregroundStyle(.orange)
                     .annotation(position: .top) {
-                        Text("지금").font(.caption2).foregroundStyle(.orange)
+                        Text("지금").font(.body).foregroundStyle(.orange)
                     }
             }
         }
@@ -184,19 +177,21 @@ struct TideChartView: View {
 }
 
 struct SafetyChecklist: View {
-    private let items = [
+    let country: Country
+
+    private var items: [(String, LocalizedStringKey)] { [
         ("person.2.fill", "혼자 들어가지 말고, 들어간다고 누군가에게 알려두세요."),
         ("flashlight.on.fill", "헤드랜턴·여분 배터리, 방수 팩에 넣은 휴대폰을 챙기세요."),
         ("water.waves", "갯골(물길)은 물이 가장 먼저 차요. 건너온 길을 기억하세요."),
         ("cloud.fog.fill", "안개가 끼면 방향을 잃기 쉬워요. 바로 철수하세요."),
-        ("phone.fill", "고립되면 해양경찰 122로 신고하세요."),
-    ]
+        ("phone.fill", "고립되면 바로 \(country.emergencyNumber)에 신고하세요."),
+    ] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("나가기 전에").font(.headline)
             ForEach(items.indices, id: \.self) { index in
-                Label(items[index].1, systemImage: items[index].0).font(.subheadline)
+                Label(items[index].1, systemImage: items[index].0).font(.body)
             }
         }
         .padding()
