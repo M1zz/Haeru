@@ -10,38 +10,42 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 let now = context.date
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        hero
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            hero
 
-                        stationHeader
+                            stationHeader
 
-                        if let message = store.errorMessage { ErrorBanner(message: message) }
+                            if let message = store.errorMessage { ErrorBanner(message: message) }
 
-                        if let session = store.activeSession {
-                            ActiveSessionCard(session: session, now: now)
+                            if let session = store.activeSession {
+                                ActiveSessionCard(session: session, now: now)
+                            }
+
+                            NowCard(now: now)
+
+                            if store.station.country == .japan {
+                                JapanRulesStrip()
+                            } else {
+                                ClosedSpeciesStrip(now: now)
+                            }
+
+                            weekSection(now: now).id("week")
+
+                            Text("철수 마감은 \(store.station.displayName) 기준항 예보로 계산한 추정치예요. 실제 갯벌은 지형·갯골·바람에 따라 더 빨리 물이 찰 수 있으니 항상 여유 있게 나오세요.")
+                                .font(.body)
+                                .foregroundStyle(.white.opacity(0.8))
+                                .padding(.top, 8)
                         }
-
-                        NowCard(now: now)
-
-                        if store.station.country == .japan {
-                            JapanRulesStrip()
-                        } else {
-                            ClosedSpeciesStrip(now: now)
-                        }
-
-                        weekSection(now: now)
-
-                        Text("철수 마감은 \(store.station.displayName) 기준항 예보로 계산한 추정치예요. 실제 갯벌은 지형·갯골·바람에 따라 더 빨리 물이 찰 수 있으니 항상 여유 있게 나오세요.")
-                            .font(.body)
-                            .foregroundStyle(.white.opacity(0.8))
-                            .padding(.top, 8)
+                        .padding()
+                        .environment(\.colorScheme, .dark)
                     }
-                    .padding()
-                    .environment(\.colorScheme, .dark)
+                    .refreshable { await store.refresh() }
+                    .background { CoastBackdrop() }
+                    // Launching with `-open week` starts at the list of nights: used to take store screenshots.
+                    .task { if UserDefaults.standard.string(forKey: "open") == "week" { proxy.scrollTo("week", anchor: .top) } }
                 }
-                .refreshable { await store.refresh() }
-                .background { CoastBackdrop() }
             }
             .navigationTitle("해루")
             .toolbar(.hidden, for: .navigationBar)

@@ -165,10 +165,10 @@ struct TideChartView: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .stride(by: .hour, count: 2)) { value in
+            AxisMarks(values: .stride(by: .hour, count: 3)) { value in
                 AxisGridLine()
                 AxisValueLabel {
-                    if let date = value.as(Date.self) { Text(Formatters.time.string(from: date)) }
+                    if let date = value.as(Date.self) { Text(Formatters.time.string(from: date)).font(.body) }
                 }
             }
         }
