@@ -29,8 +29,8 @@ enum HaeruSpec: LeeoAppSpec {
 
     /// 설정 ▸ 앞으로 만들 기능. id 는 바꾸지 않는다.
     static var roadmap: [LeeoRoadmapItem] {[
-        .init(id: "station.favorites", status: .planned,
-              title: String(localized: "자주 가는 바다"),
-              detail: String(localized: "기준항 여러 곳을 담아 두고 바로 바꿔 봅니다.")),
+        .init(id: "tides.2028", status: .planned,
+              title: String(localized: "2028년 물때"),
+              detail: String(localized: "2028년 한국 물때도 인터넷 없이 볼 수 있게 담습니다.")),
     ]}
 }

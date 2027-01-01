@@ -3435,40 +3435,6 @@
         }
       }
     },
-    "자주 가는 바다": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Favorite shores"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자주 가는 바다"
-          }
-        }
-      }
-    },
-    "기준항 여러 곳을 담아 두고 바로 바꿔 봅니다.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep a few stations and switch between them right away."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기준항 여러 곳을 담아 두고 바로 바꿔 봅니다."
-          }
-        }
-      }
-    },
     "Next Low Tide": {
       "extractionState": "manual",
       "localizations": {
@@ -3550,6 +3516,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@의 다음 간조는 %2$@이고, 철수 마감은 %3$@예요. 예보로 계산한 추정치이니 여유 있게 나오세요."
+          }
+        }
+      }
+    },
+    "2028년 물때": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tides for 2028"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2028년 물때"
+          }
+        }
+      }
+    },
+    "2028년 한국 물때도 인터넷 없이 볼 수 있게 담습니다.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korean tides for 2028, built in so they work without internet."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2028년 한국 물때도 인터넷 없이 볼 수 있게 담습니다."
           }
         }
       }
