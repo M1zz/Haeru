@@ -1,4 +1,5 @@
 import Foundation
+import LeeoKit
 import Observation
 
 enum Strictness: String, CaseIterable, Identifiable, Codable {
@@ -189,11 +190,13 @@ final class AppStore {
             exitDeadline: window.exitDeadline,
             startedAt: .now
         )
+        LeeoAnalyticsCenter.track(.coreAction("session"))
         return granted
     }
 
     func endSession() {
         SessionNotifier.cancelAll()
         activeSession = nil
+        LeeoEngagement.shared.registerSignificantEvent()
     }
 }

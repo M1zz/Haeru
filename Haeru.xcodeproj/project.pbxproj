@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1EE0C1700000000000000003 /* LeeoKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1EE0C1700000000000000002 /* LeeoKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		AA0000000000000000000001 /* Haeru.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Haeru.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000002 /* Haeru.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Haeru.entitlements; sourceTree = "<group>"; };
@@ -42,6 +46,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1EE0C1700000000000000003 /* LeeoKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -89,6 +94,7 @@
 			);
 			name = Haeru;
 			packageProductDependencies = (
+				1EE0C1700000000000000002 /* LeeoKit */,
 			);
 			productName = Haeru;
 			productReference = AA0000000000000000000001 /* Haeru.app */;
@@ -143,6 +149,9 @@
 			mainGroup = AA0000000000000000000005;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
+			packageReferences = (
+				1EE0C1700000000000000001 /* XCRemoteSwiftPackageReference "LeeoKit" */,
+			);
 			productRefGroup = AA0000000000000000000006 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -429,6 +438,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1EE0C1700000000000000001 /* XCRemoteSwiftPackageReference "LeeoKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/M1zz/LeeoKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.9.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1EE0C1700000000000000002 /* LeeoKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1EE0C1700000000000000001 /* XCRemoteSwiftPackageReference "LeeoKit" */;
+			productName = LeeoKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AA000000000000000000000B /* Project object */;
 }

@@ -54,7 +54,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 
 조석 자료: 해양수산부 국립해양조사원, 일본 기상청
 
-계정과 광고가 없고, 개인정보를 수집하지 않습니다.
+계정과 광고가 없습니다. 위치와 고른 기준항은 개발자에게 보내지 않습니다.
 
 ### 지원 URL
 
@@ -120,7 +120,7 @@ Please remember
 
 Tide data: Korea Hydrographic and Oceanographic Agency, Japan Meteorological Agency
 
-No account, no ads, and no personal data collected.
+No account and no ads. Your location and chosen station are never sent to the developer.
 
 ### 지원 URL
 

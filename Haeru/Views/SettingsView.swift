@@ -1,3 +1,4 @@
+import LeeoKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -31,8 +32,12 @@ struct SettingsView: View {
                         .font(.body)
                 }
 
+                Section {
+                    NavigationLink(LeeoRoadmapText.entry) { LeeoRoadmapView<HaeruSpec>() }
+                    LeeoSupportSection<HaeruSpec>()
+                }
+
                 Section("앱 정보") {
-                    LabeledContent("버전", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-")
                     Text("해루는 예보 기반 참고 도구예요. 실제 물때는 기상·지형에 따라 달라질 수 있고, 안전과 법규 준수의 최종 책임은 이용자에게 있어요.")
                         .font(.body)
                         .foregroundStyle(.secondary)

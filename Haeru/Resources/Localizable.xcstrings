@@ -3434,6 +3434,125 @@
           }
         }
       }
+    },
+    "자주 가는 바다": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite shores"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자주 가는 바다"
+          }
+        }
+      }
+    },
+    "기준항 여러 곳을 담아 두고 바로 바꿔 봅니다.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep a few stations and switch between them right away."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기준항 여러 곳을 담아 두고 바로 바꿔 봅니다."
+          }
+        }
+      }
+    },
+    "Next Low Tide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Low Tide"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 간조"
+          }
+        }
+      }
+    },
+    "Tells the next low tide at your station and when to leave the flat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tells the next low tide at your station and when to leave the flat."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고른 기준항의 다음 간조와 나와야 할 시각을 알려 줍니다."
+          }
+        }
+      }
+    },
+    "Open the app and read the safety notice first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the app and read the safety notice first."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 앱을 열고 안전 안내를 확인해 주세요."
+          }
+        }
+      }
+    },
+    "I couldn't find the next low tide. Open the app to check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn't find the next low tide. Open the app to check."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 간조를 찾지 못했어요. 앱을 열어 확인해 주세요."
+          }
+        }
+      }
+    },
+    "The next low tide at %@ is %@. Leave by %@. This is an estimate, so head back early.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next low tide at %1$@ is %2$@. Leave by %3$@. This is an estimate, so head back early."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@의 다음 간조는 %2$@이고, 철수 마감은 %3$@예요. 예보로 계산한 추정치이니 여유 있게 나오세요."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

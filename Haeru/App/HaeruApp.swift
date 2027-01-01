@@ -1,13 +1,23 @@
+import LeeoKit
 import SwiftUI
 
 @main
 struct HaeruApp: App {
-    @State private var store = AppStore()
+    @State private var store: AppStore
+
+    init() {
+        // First, so a scheduled restore finishes before settings are read.
+        LeeoKit.bootstrap(HaeruSpec.self)
+        _store = State(initialValue: AppStore())
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
+                .leeoCelebrations(appName: HaeruSpec.displayName)
+                .leeoSatisfactionCheck(HaeruSpec.self)
+                .leeoFeedbackReplyNotice(HaeruSpec.self)
                 .task { await store.refresh() }
         }
     }
