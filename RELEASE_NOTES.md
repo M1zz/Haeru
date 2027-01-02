@@ -1,5 +1,19 @@
 # 릴리즈 노트
 
+## 2026.53.2
+
+### 앱스토어 (한국어)
+
+앱 안에서 의견을 보내고 답장을 받을 수 있어요
+Siri에게 다음 물때를 물어보세요
+앞으로 만들 기능을 미리 볼 수 있어요
+
+### App Store (English)
+
+Send feedback in the app and get a reply
+Ask Siri for the next low tide
+See what is coming next
+
 ## 2026.53.1
 
 ### 앱스토어 (한국어)
