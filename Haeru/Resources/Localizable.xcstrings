@@ -3553,6 +3553,125 @@
           }
         }
       }
+    },
+    "나올 시각 보내기": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share when you will be out"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나올 시각 보내기"
+          }
+        }
+      }
+    },
+    "들어가기 전에 나올 시각을 가족이나 친구에게 보냅니다.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you go in, send family or a friend the time you will be out."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "들어가기 전에 나올 시각을 가족이나 친구에게 보냅니다."
+          }
+        }
+      }
+    },
+    "해루질 다녀올게요.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I am going out on the tidal flat."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해루질 다녀올게요."
+          }
+        }
+      }
+    },
+    "물때 기준: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tides for: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물때 기준: %@"
+          }
+        }
+      }
+    },
+    "들어가기: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Going in: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "들어가기: %@"
+          }
+        }
+      }
+    },
+    "나오기: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out by: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나오기: %@"
+          }
+        }
+      }
+    },
+    "나올 시각이 지나도 연락이 안 되면 %@에 신고해 주세요.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you cannot reach me after that, please call %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나올 시각이 지나도 연락이 안 되면 %@에 신고해 주세요."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

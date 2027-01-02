@@ -66,6 +66,15 @@ final class ExitDeadlineTests: XCTestCase {
         XCTAssertLessThan(w.workableStart, w.low.date)
     }
 
+    func testPlanTellsWhenToComeOutAndWhomToCall() throws {
+        let w = try window()
+        let station = try XCTUnwrap(Station.korea.first)
+        let plan = w.plan(near: station)
+        XCTAssertTrue(plan.contains(Formatters.dayTime.string(from: w.exitDeadline)), plan)
+        XCTAssertTrue(plan.contains("119"), plan)
+        XCTAssertFalse(plan.contains("%"), plan)
+    }
+
     func testLongerMarginAndCautiousMeanLeavingEarlier() throws {
         let normal = try window()
         XCTAssertEqual(normal.exitDeadline.timeIntervalSince(try window { $0.safetyMarginMinutes = 60 }.exitDeadline), 30 * 60, accuracy: 1)

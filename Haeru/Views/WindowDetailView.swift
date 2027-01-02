@@ -1,11 +1,14 @@
 import SwiftUI
 import UIKit
 import Charts
+import LeeoKit
 
 struct WindowDetailView: View {
     @Environment(AppStore.self) private var store
     let window: LowTideWindow
 
+    /// 미리 써 보기: 나올 시각 보내기. 정식으로 낼 때 스위치를 지운다.
+    @AppStorage(LeeoPreview.key("plan.share")) private var sharesPlan = false
     @State private var notificationDenied = false
     @State private var showingRawTable = false
 
@@ -28,6 +31,16 @@ struct WindowDetailView: View {
                     .frame(height: 220)
 
                 sessionButton
+
+                if sharesPlan {
+                    ShareLink(item: window.plan(near: store.station)) {
+                        Label("나올 시각 보내기", systemImage: "paperplane")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.bordered)
+                }
 
                 SafetyChecklist(country: store.station.country)
 

@@ -93,3 +93,16 @@ struct ActiveSession: Codable, Equatable {
 
     var country: Country { stationCode.hasPrefix("JP_") ? .japan : .korea }
 }
+
+extension LowTideWindow {
+    /// What someone waiting at home needs: when to expect a call, and whom to call if none comes.
+    func plan(near station: Station) -> String {
+        [
+            String(localized: "해루질 다녀올게요."),
+            String(localized: "물때 기준: \(station.displayName)"),
+            String(localized: "들어가기: \(Formatters.dayTime.string(from: workableStart))"),
+            String(localized: "나오기: \(Formatters.dayTime.string(from: exitDeadline))"),
+            String(localized: "나올 시각이 지나도 연락이 안 되면 \(station.country.emergencyNumber)에 신고해 주세요."),
+        ].joined(separator: "\n")
+    }
+}

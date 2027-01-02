@@ -47,7 +47,7 @@ struct HomeView: View {
                     .task { if UserDefaults.standard.string(forKey: "open") == "week" { proxy.scrollTo("week", anchor: .top) } }
                 }
             }
-            .navigationTitle("해루")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: LowTideWindow.self) { window in
                 WindowDetailView(window: window)
